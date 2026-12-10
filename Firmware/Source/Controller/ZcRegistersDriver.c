@@ -107,7 +107,7 @@ void ZcRD_CommutateConfig(const Int8U CommArray[], Int8U Length)
 Int8U ZcRD_CommutationCheck(Int8U CommArray[], Int8U Length)
 {
 	Int8U SPI2Data[SPI2_ARRAY_LEN];
-	Int8U ContactorsStateArray[SPI2_ARRAY_LEN];
+	Int8U ContactorsStateArray[SPI2_ARRAY_LEN] = {0};
 	Int8U ErrorNum = COMM_CHECK_NO_ERROR;
 
 	// Generate default contactors state
@@ -120,7 +120,7 @@ Int8U ZcRD_CommutationCheck(Int8U CommArray[], Int8U Length)
 	// Generate destination contactors state
 	for(uint8_t i = 0; i < Length; i++)
 	{
-		if(CommArray[i] && CommArray[i] <= CONTACTORS_STATE_TABLE_SIZE)
+		if(CommArray[i] && CommArray[i] < CONTACTORS_STATE_TABLE_SIZE)
 		{
 			ContactorsStateArray[ContactorsStateTable[CommArray[i]].RegNumClose] |= ContactorsStateTable[CommArray[i]].BitClose;
 			ContactorsStateArray[ContactorsStateTable[CommArray[i]].RegNumOpen] &= ~ContactorsStateTable[CommArray[i]].BitOpen;
@@ -138,12 +138,12 @@ Int8U ZcRD_CommutationCheck(Int8U CommArray[], Int8U Length)
 		{
 			for(Int8U j = 0; j < BITS_PER_REG; j++)
 			{
-				ErrorNum = j;
-
-				if((ContactorsStateArray[i] >> 1) == (SPI2Data[i] >> 1))
+				if(((ContactorsStateArray[i] >> j) & 0x1) != ((SPI2Data[i] >> j) & 0x1))
+				{
+					ErrorNum = j + (i * BITS_PER_REG);
 					break;
+				}
 			}
-			ErrorNum += (i * BITS_PER_REG);
 			break;
 		}
 	}
