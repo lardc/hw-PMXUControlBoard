@@ -67,7 +67,9 @@
 
 #define REG_PRESSURE							200	// Давление, Бар
 #define REG_FAILED_COMMUTATION					201	// Номер коммутации, где обнаружен отказ
-#define REG_FAILED_CONTACTOR					202	// Номер контактора/реле, в котором обнаружен отказ
+#define REG_FAILED_CONTACTOR					202	// Номер первого датчика, чей сигнал отличается от ожидаемого (0–23).
+// Чётный номер — датчик «Открыт», нечётный — датчик «Закрыт».
+// При самотестировании — номер проверяемого реле или контактора в группе, начиная с 0.
 #define REG_ST_STATE							203	// Регистр состояния самотестирования
 // -----------------------------
 #define REG_FWINFO_SLAVE_NID					256	// Device CAN slave node ID
@@ -84,7 +86,7 @@
 //  Fault and disable codes
 #define DF_NONE									0
 #define DF_SELFT_TEST							1	// Проблема с реле/контактором во время самотестирования
-#define DF_CONTACTOR_FAULT						2	// Проблема с контактором, номер неисправного контактора в регистре REG_FAILED_CONTACTOR
+#define DF_CONTACTOR_FAULT						2	// Датчики не подтвердили заданное положение контактора. Номер датчика в регистре 202.
 #define DF_LOW_PRESSURE							3	// Низкое давление в пневмосистеме
 
 // Problem
