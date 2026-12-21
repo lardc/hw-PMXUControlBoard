@@ -26,6 +26,10 @@
 // 114
 #define ACT_COMM_NO_PE							115 // Отключение всех реле и отключение шин от PE
 
+#define	ACT_PMXU_COMM_DIAG_COUPLE_L				130 // Коммутация пары силовых контакторов PWR_L
+#define ACT_PMXU_COMM_DIAG_COUPLE_C				131	// Коммутация пары силовых контакторов PWR_C
+#define ACT_PMXU_COMM_DIAG_COUPLE_H				132	// Коммутация пары силовых контакторов PWR_H
+
 #define ACT_SAVE_TO_ROM							200	// Сохранение пользовательских данных во FLASH процессора
 #define ACT_RESTORE_FROM_ROM					201	// Восстановление данных из FLASH
 #define ACT_RESET_TO_DEFAULT					202	// Сброс DataTable в состояние по умолчанию

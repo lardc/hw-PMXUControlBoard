@@ -427,6 +427,15 @@ void COMM_Commutate(Int16U ActionID)
 				}
 			}
 			break;
+		case ACT_PMXU_COMM_DIAG_COUPLE_L:
+			ZcRD_Commutate_macro(CT_DIAG_COUPLE_L);
+			break;
+		case ACT_PMXU_COMM_DIAG_COUPLE_C:
+			ZcRD_Commutate_macro(CT_DIAG_COUPLE_C);
+			break;
+		case ACT_PMXU_COMM_DIAG_COUPLE_H:
+			ZcRD_Commutate_macro(CT_DIAG_COUPLE_H);
+			break;
 	}
 
 	FPledForcedLight = false;

@@ -285,6 +285,24 @@ bool CONTROL_DispatchAction(Int16U ActionID, pInt16U pUserError)
 				*pUserError = ERR_OPERATION_BLOCKED;
 			break;
 
+		case ACT_PMXU_COMM_DIAG_COUPLE_L:
+		case ACT_PMXU_COMM_DIAG_COUPLE_C:
+		case ACT_PMXU_COMM_DIAG_COUPLE_H:
+			if(CONTROL_State == DS_Enabled || CONTROL_State == DS_SafetyActive)
+			{
+				DataTable[REG_OP_RESULT] = OPRESULT_NONE;
+
+				COMM_Commutate(ActionID);
+				if(CONTROL_ContactorState == CP_CheckSetTimer || CONTROL_ContactorState == CP_CheckTimed)
+					*pUserError = ERR_OPERATION_BLOCKED;
+				CONTROL_SetDeviceState(CONTROL_State, CP_CheckSetTimer);
+			}
+			else if(CONTROL_State == DS_None)
+				*pUserError = ERR_DEVICE_NOT_READY;
+			else
+				*pUserError = ERR_OPERATION_BLOCKED;
+			break;
+
 		case ACT_SET_COUNTER:
 			CycleCounters[(Int16U)DataTable[REG_CNT_NUMBER]] = DataTable[REG_CNT_VALUE];
 			break;
