@@ -261,23 +261,43 @@ bool CONTROL_DispatchAction(Int16U ActionID, pInt16U pUserError)
 			{
 				DataTable[REG_OP_RESULT] = OPRESULT_NONE;
 
-				if(!COMM_ValidateRequest(ActionID, (Int16U)DataTable[REG_DUT_POSITION]))
+				if(CONTROL_ContactorState == CP_CheckSetTimer || CONTROL_ContactorState == CP_CheckTimed)
+					*pUserError = ERR_OPERATION_BLOCKED;
+				else if(!COMM_ValidateRequest(ActionID, (Int16U)DataTable[REG_DUT_POSITION]))
 				{
 					LastActionID = ActionID;
 					CONTROL_SaveLastRequest(ActionID);
 					CONTROL_FinishedWithProblem(PROBLEM_INCORRECT_DUT);
-					break;
 				}
+				else
+				{
+					COMM_Commutate(ActionID);
+					LastActionID = ActionID;
+					CONTROL_SaveLastRequest(ActionID);
+					LastDUTposition = DataTable[REG_DUT_POSITION];
+					LastDevCase = COMM_CalcModuleType();
+					CONTROL_SetDeviceState(CONTROL_State, CP_CheckSetTimer);
+				}
+			}
+			else if(CONTROL_State == DS_None)
+				*pUserError = ERR_DEVICE_NOT_READY;
+			else
+				*pUserError = ERR_OPERATION_BLOCKED;
+			break;
 
-				COMM_Commutate(ActionID);
-
-				LastActionID = ActionID;
-				CONTROL_SaveLastRequest(ActionID);
-				LastDUTposition = DataTable[REG_DUT_POSITION];
-				LastDevCase = COMM_CalcModuleType();
+		case ACT_PMXU_COMM_DIAG_COUPLE_L:
+		case ACT_PMXU_COMM_DIAG_COUPLE_C:
+		case ACT_PMXU_COMM_DIAG_COUPLE_H:
+			if(CONTROL_State == DS_Enabled || CONTROL_State == DS_SafetyActive)
+			{
 				if(CONTROL_ContactorState == CP_CheckSetTimer || CONTROL_ContactorState == CP_CheckTimed)
 					*pUserError = ERR_OPERATION_BLOCKED;
-				CONTROL_SetDeviceState(CONTROL_State, CP_CheckSetTimer);
+				else
+				{
+					DataTable[REG_OP_RESULT] = OPRESULT_NONE;
+					COMM_Commutate(ActionID);
+					CONTROL_SetDeviceState(CONTROL_State, CP_CheckSetTimer);
+				}
 			}
 			else if(CONTROL_State == DS_None)
 				*pUserError = ERR_DEVICE_NOT_READY;
